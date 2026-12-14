@@ -34,10 +34,19 @@ export default defineConfig({
         chunkSizeWarningLimit: 1000,
         rollupOptions: {
             output: {
-                manualChunks: {
-                    'vendor': ['react', 'react-dom', '@inertiajs/react'],
-                    'form': ['react-hook-form', 'zod']
-                }
+                // Rolldown (vite 8) requires the function form; the object form
+                // is no longer accepted.
+                manualChunks(id: string): string | null {
+                    if (!id.includes('node_modules')) return null;
+                    const groups: Array<[string, string[]]> = [
+                        ['vendor', ['/react/', '/react-dom/', '/@inertiajs/']],
+                        ['form', ['/react-hook-form/', '/zod/']],
+                    ];
+                    for (const [chunk, markers] of groups) {
+                        if (markers.some((marker) => id.includes(marker))) return chunk;
+                    }
+                    return null;
+                },
             }
         }
     }
