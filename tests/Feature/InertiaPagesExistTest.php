@@ -32,7 +32,11 @@ class InertiaPagesExistTest extends TestCase
                 continue;
             }
 
-            $relative = str_replace($pagesDir.'/', '', $file->getPathname());
+            // Strip the pages prefix with the platform separator, then normalise to
+            // forward slashes so the case-sensitive comparison matches the Inertia
+            // render targets on Windows as well as on the Linux production host.
+            $relative = str_replace($pagesDir . DIRECTORY_SEPARATOR, '', $file->getPathname());
+            $relative = str_replace('\\', '/', $relative);
             $available[] = substr($relative, 0, -4);
         }
 
